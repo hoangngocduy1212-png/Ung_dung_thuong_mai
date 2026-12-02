@@ -12,6 +12,7 @@ export default {
   jwtSecret: process.env.JWT_SECRET || 'dev-secret-change-me',
   jwtExpires: process.env.JWT_EXPIRES || '7d',
   clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+  allowAtlas: process.env.ALLOW_ATLAS === 'true',
   isProd: process.env.NODE_ENV === 'production',
 
   // ---- Quy tắc nghiệp vụ (có thể chỉnh) ----

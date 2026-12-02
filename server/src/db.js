@@ -26,17 +26,27 @@ export async function connectDB() {
     }
 
     const isAtlas = activeHost.includes('mongodb.net');
+    const isTestDb = /^ecom_test_[a-z0-9_-]+$/i.test(activeDbName);
+    const isSeedProcess = process.argv.some((arg) => arg.endsWith('seed.js'));
+    if (process.env.NODE_ENV === 'test' && !isTestDb) {
+      await mongoose.disconnect();
+      throw new Error(`[SAFETY GUARD BLOCKED] Test chỉ được chạy trên database ecom_test_<timestamp>, hiện tại là "${activeDbName}".`);
+    }
+    if (isSeedProcess && activeDbName !== 'ecommerce_electronics_lab') {
+      await mongoose.disconnect();
+      throw new Error(`[SAFETY GUARD BLOCKED] Seed chỉ được chạy trên database demo ecommerce_electronics_lab, hiện tại là "${activeDbName}".`);
+    }
     // KHÓA BẢO VỆ ANIMATION LAB: Tuyệt đối không cho phép kết nối MongoDB Atlas trong môi trường Lab
-    if (isAtlas) {
+    if (isAtlas && !config.allowAtlas) {
       await mongoose.disconnect();
       throw new Error(
-        `[SAFETY GUARD BLOCKED] Animation Lab is strictly prohibited from connecting to MongoDB Atlas ("${activeHost}"). Please use local MongoDB at 127.0.0.1:27017.`
+        `[SAFETY GUARD BLOCKED] MongoDB Atlas bị chặn mặc định ("${activeHost}"). Đặt ALLOW_ATLAS=true nếu bạn chủ động cho phép.`
       );
     }
 
     console.log(`[db] Đã kết nối MongoDB thành công:`);
     console.log(`     - Database: ${activeDbName}`);
-    console.log(`     - Host: ${activeHost} (Local MongoDB: YES)`);
+    console.log(`     - Host: ${activeHost} (${isAtlas ? 'MongoDB Atlas' : 'Local MongoDB'})`);
   } catch (error) {
     console.error(`[db] Lỗi kết nối MongoDB:`, error.message);
     throw error;

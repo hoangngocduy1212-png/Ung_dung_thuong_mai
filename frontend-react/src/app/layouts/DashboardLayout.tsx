@@ -157,7 +157,7 @@ export const DashboardLayout: React.FC = () => {
               Phân hệ: {navConfig.title}
             </span>
             <span className="text-xs text-[#78889b] bg-slate-100 px-2 py-0.5 rounded">
-              Giao diện React Phase 0
+              Giao diện React
             </span>
           </div>
 

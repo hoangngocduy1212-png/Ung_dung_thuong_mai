@@ -49,9 +49,9 @@ Cấu hình backend đọc `server/.env`, hoặc `.env` ở thư mục gốc n�
 | CSKH | `/staff` | customers, orders, complaints, reviews |
 | Quản trị | `/admin` | stats, customers, shops, cskh, vouchers, categories, brands, orders, complaints |
 
-## Giao diện mới (React + TypeScript — Phase 0)
+## Giao diện chính (React + TypeScript)
 Nằm tại `frontend-react/`, sử dụng React 19 + TypeScript + Vite 8 + Tailwind CSS v4 + React Router v7:
-- Chạy song song với Vanilla frontend, không làm ảnh hưởng giao diện hiện có.
+- React là giao diện chính; Vanilla frontend trong `frontend/` là bản cũ giữ lại để tham khảo.
 - API Client kết nối đồng bộ Backend Port 5000.
 - Khởi động:
   ```bash
@@ -63,7 +63,14 @@ Nằm tại `frontend-react/`, sử dụng React 19 + TypeScript + Vite 8 + Tail
 ## Cấu trúc
 ```
 server/src/       models/ (dữ liệu)  routes/ (API theo tác nhân)  services/ (đặt hàng, voucher, điểm, thống kê)  middleware/  seed.js
-server/test/      test suites (smoke.js, local.js, cskh.js, cskh-extended.js, cskh-ui.js - 440 tests PASS)
+server/test/      test suites (smoke.js, local.js, cskh.js, cskh-extended.js, cskh-ui.js - baseline hiện tại 137 tests PASS cho smoke/local)
 frontend/         Vanilla HTML/CSS/JS (Live Server Port 5500)
 frontend-react/   React + TypeScript + Vite (Port 5173)
 ```
+
+## An toàn môi trường
+
+- API mặc định chạy cổng `5000`, React chạy cổng `5173`.
+- Route thanh toán giả chỉ hoạt động khi `NODE_ENV` không phải `production` và `ALLOW_FAKE_PAY=true`; mặc định là `false`.
+- Test dùng database tên `ecom_test_<timestamp>` và seed chỉ dùng database demo `ecommerce_electronics_lab`.
+- MongoDB Atlas bị chặn mặc định. Chỉ đặt `ALLOW_ATLAS=true` khi chủ động cho phép; vẫn phải giữ đúng tên database và không dùng Atlas cho test/seed ngoài allowlist.
