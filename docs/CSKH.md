@@ -81,4 +81,4 @@ Các lệnh này tạo MongoDB tạm cục bộ và dọn khi kết thúc, khôn
 
 Trên macOS, test UI dùng Google Chrome nếu có sẵn. Với máy chưa có trình duyệt phù hợp, chạy `npx playwright install chromium`; hoặc truyền đường dẫn trình duyệt bằng `CSKH_BROWSER_PATH`. Playwright chỉ là dependency phát triển, không cần mở trình duyệt khi chạy backend thông thường.
 
-Để xem giao diện với dữ liệu demo, chạy `npm run preview:cskh`, rồi phục vụ `frontend/` như trên. Tài khoản demo: `cskh@demo.local / Demo@123`. Dữ liệu của lệnh này chỉ tồn tại trong MongoDB tạm; dừng tiến trình sẽ xóa dữ liệu demo. Có thể dùng `PORT=5001 npm run preview:cskh` nếu cổng 5000 bận, và đổi URL API frontend tương ứng.
+Để xem giao diện với dữ liệu demo, chạy `npm run preview:cskh`, rồi phục vụ `frontend/` như trên. Tài khoản demo: `cskh@demo.local / Demo@123`. Dữ liệu của lệnh này chỉ tồn tại trong MongoDB tạm; dừng tiến trình sẽ xóa dữ liệu demo. API mặc định là `http://localhost:5000/api`; nếu cổng 5000 bận, đổi `PORT` và URL API frontend cùng một giá trị.

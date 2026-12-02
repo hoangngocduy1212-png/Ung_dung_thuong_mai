@@ -138,7 +138,7 @@ C:\Project\Ung_dung_thuong_mai\
 
 ### 1.5. Những phát hiện cốt lõi (Key Findings)
 1. **Sự mất cân đối giữa Backend và Frontend:** Backend của dự án đã sẵn sàng 100% cho toàn bộ 4 vai trò. Điểm đứt gãy lớn nhất là sự thiếu vắng giao diện web cho Người bán (`seller.html`) và Quản trị viên (`admin.html`).
-2. **Lệch cổng kết nối API mặc định:** `frontend/js/config.js` cấu hình cổng `5001`, trong khi `server/src/config.js` chạy cổng `5000`. Khiến người dùng mới chạy lần đầu sẽ bị báo lỗi không kết nối được máy chủ nếu không đồng bộ cổng.
+2. **Cấu hình cổng API mặc định:** `frontend/js/config.js` và `server/src/config.js` hiện thống nhất API ở cổng `5000`; React/Vite dùng cổng `5173`.
 3. **Chống Overselling và Concurrency cực kỳ xuất sắc:** Backend sử dụng toán tử cập nhật nguyên tử `$inc: -quantity` có điều kiện `{ stock: { $gte: quantity } }` và cơ chế rollback tự động khi lỗi giữa chừng, bảo đảm 100% không bao giờ bán quá số lượng tồn kho.
 4. **Bàn làm việc CSKH được thiết kế rất chuẩn mực:** Sử dụng `findOneAndUpdate` có điều kiện `assignedTo` tạo thành khóa Mutex chống tranh chấp khi 2 nhân viên cùng tiếp nhận một khiếu nại.
 
@@ -633,7 +633,7 @@ Bảng tra cứu bắt buộc dành cho DeepSeek và các AI tiếp quản:
 
 | Chức năng cần làm | Tệp hiện có trong dự án | Hàm / Class / Component liên quan | Trạng thái hiện tại | Hướng dẫn xử lý cho AI tiếp quản |
 |---|---|---|:---:|---|
-| **Cấu hình Cổng & API URL** | `frontend/js/config.js`<br>`server/src/config.js` | `API_BASE_URL`<br>`config.port` | **Lệch cổng (5001 vs 5000)** | **Sửa ngay:** Đổi `API_BASE_URL` trong `config.js` thành `http://localhost:5000/api` (hoặc đặt biến môi trường `PORT=5001`). Không tạo file config mới. |
+| **Cấu hình Cổng & API URL** | `frontend/js/config.js`<br>`server/src/config.js` | `API_BASE_URL`<br>`config.port` | **Đã thống nhất cổng 5000** | Dùng `http://localhost:5000/api`; React/Vite chạy cổng 5173. |
 | **Đăng ký / Đăng nhập** | `server/src/routes/auth.js`<br>`frontend/js/auth.js`<br>`frontend/js/auth-service.js` | `login()`, `registerCustomer()`, `registerSeller()` | **Hoàn chỉnh** | Sử dụng nguyên các route `/api/auth/*` đã có. Không viết lại cơ chế JWT hay băm mật khẩu bcrypt. |
 | **Quên & Đặt lại Mật khẩu** | `server/src/routes/auth.js`<br>`frontend/js/auth.js` | `forgotPassword()`, `resetPassword()` | **Hoàn chỉnh (Dev mode)** | Khi triển khai thật, chỉ cần nối dịch vụ gửi email (Nodemailer/Resend) vào `routes/auth.js#L95-L107`, không sửa logic hash token sha256. |
 | **Xác thực JWT & Phân quyền** | `server/src/middleware/auth.js` | `auth`, `requireRole`, `requireOwner`, `requireActiveShop` | **Hoàn chỉnh** | Tái sử dụng middleware này cho tất cả route mới. Không tự decode token thủ công trong route. |
@@ -1062,7 +1062,7 @@ Dự án sở hữu 15 collection chuẩn hóa:
 +--------------------------------------------------------------------------------------------------------+
 | MÃ LỖI   | MỨC ĐỘ | PHÂN LOẠI   | TÊN VẤN ĐỀ / LỖI ĐÃ XÁC NHẬN                    | TỆP LIÊN QUAN      |
 +----------+:------:+:------------+:------------------------------------------------+:-------------------+
-| BUG-01   |   P1   | Cấu hình    | Lệch cổng API mặc định giữa Frontend và Backend | config.js (5001)   |
+| BUG-01   |   ĐÃ SỬA   | Cấu hình    | Lệch cổng API mặc định giữa Frontend và Backend | `frontend/js/config.js`, `server/src/config.js` |
 | BUG-02   |   P1   | Giao diện   | Thiếu hoàn toàn giao diện Web Seller Center     | shopping.js#L85    |
 | BUG-03   |   P1   | Giao diện   | Thiếu hoàn toàn giao diện Web Admin Console     | shopping.js#L87    |
 | BUG-04   |   P1   | Môi trường  | Thiếu binary Playwright Chromium cho test UI    | test/cskh-ui.js    |
@@ -1081,10 +1081,9 @@ Dự án sở hữu 15 collection chuẩn hóa:
 
 ### 9.2. Phân tích chi tiết từng lỗi, nguyên nhân gốc và giải pháp
 
-1. **BUG-01: Lệch cổng kết nối API mặc định (P1 — High):**
-   - *Nguyên nhân:* `frontend/js/config.js` khai báo `API_BASE_URL = "http://localhost:5001/api"`, trong khi `server/src/config.js` lắng nghe mặc định cổng `5000`.
-   - *Tác động:* Người dùng mở app qua Live Server cổng 5500 sẽ nhận ngay thông báo lỗi mạng không kết nối được máy chủ.
-   - *Giải pháp:* Đổi dòng 1 của `frontend/js/config.js` thành `http://localhost:5000/api` (hoặc cấu hình `.env` cổng 5001).
+1. **BUG-01: Lệch cổng kết nối API mặc định (đã sửa):**
+   - *Hiện trạng:* `frontend/js/config.js` và `server/src/config.js` cùng dùng `http://localhost:5000/api`/port `5000`; React/Vite dùng `5173`.
+   - *Kiểm chứng:* `/api/health` trả `{"ok":true}` khi server chạy port 5000.
 2. **BUG-02 & BUG-03: Thiếu giao diện Seller Center và Admin Console (P1 — High):**
    - *Nguyên nhân:* Menu người dùng trong `frontend/js/shopping.js#L84-L88` gắn cờ `comingSoon` hiển thị toast "Tính năng đang phát triển" cho cả seller và admin.
    - *Tác động:* 35 API backend của seller và admin bị cô lập, không thể vận hành qua giao diện web.
