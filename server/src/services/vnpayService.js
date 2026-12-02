@@ -439,6 +439,13 @@ export async function processIpn(vnpParams, clientIp = '') {
     return res;
   }
 
+  const groupTotal = orders.reduce((sum, order) => sum + (order.total || 0), 0);
+  if (groupTotal !== Math.round(paymentTxn.amount)) {
+    const res = { RspCode: '04', Message: 'Invalid Amount' };
+    await logIpnResult(res);
+    return res;
+  }
+
   // 7. Idempotency Check: Already confirmed
   if (paymentTxn.status === 'success' || orders.every((o) => o.payment.status === 'paid')) {
     const res = { RspCode: '02', Message: 'Order already confirmed' };

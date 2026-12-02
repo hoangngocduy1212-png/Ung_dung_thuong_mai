@@ -167,6 +167,13 @@ try {
   ok((await call('GET', '/customer/cart', null, C1)).d.items.length === 0, 'đặt xong thì giỏ hàng được dọn');
   ok((await call('GET', '/customer/my-vouchers?status=unused', null, C1)).d.length === 0, 'voucher đã dùng không dùng lại được');
 
+  await call('POST', '/customer/cart/items', { productId: pA._id, variantId: vA0._id, quantity: 1 }, C1);
+  await call('POST', '/customer/cart/items', { productId: pB._id, variantId: vB0._id, quantity: 1 }, C1);
+  const expressCo = await call('POST', '/customer/orders/checkout', { addressId: addr._id, paymentMethod: 'cod', shippingMethod: 'express' }, C1);
+  const expressShipping = expressCo.d.orders.reduce((sum, order) => sum + order.shippingFee, 0);
+  ok(expressCo.s === 201 && expressCo.d.orders.length === 2 && expressShipping === 120000, 'giao nhanh 2 gian hàng: mỗi đơn cộng phụ phí express, tổng phí 120.000đ');
+  for (const order of expressCo.d.orders) await call('POST', `/customer/orders/${order._id}/cancel`, { reason: 'Dọn dẹp kiểm thử' }, C1);
+
   section('Xử lý đơn (seller) -> hoàn tất -> điểm -> đánh giá');
   ok((await call('PATCH', `/seller/orders/${ordA._id}/status`, { status: 'dang_giao' }, OA)).s === 400, 'không nhảy cóc trạng thái');
   ok((await call('PATCH', `/seller/orders/${ordA._id}/status`, { status: 'da_xac_nhan' }, OB)).s === 404, 'shop khác không đụng được đơn');

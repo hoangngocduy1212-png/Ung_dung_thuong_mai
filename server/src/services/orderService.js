@@ -106,7 +106,7 @@ export async function checkout(user, input) {
     const isExpress = input.shippingMethod === 'express';
     for (let idx = 0; idx < groupValues.length; idx++) {
       const g = groupValues[idx];
-      const expressSurcharge = (isExpress && idx === 0) ? 30000 : 0;
+      const expressSurcharge = isExpress ? config.expressShippingSurcharge : 0;
       const shippingFee = config.shippingFee + expressSurcharge;
       const order = await Order.create({
         code: genCode('DH'),

@@ -13,7 +13,7 @@ import { Voucher, UserVoucher } from '../src/models/Voucher.js';
 import { PaymentTransaction } from '../src/models/PaymentTransaction.js';
 import { Cart } from '../src/models/Cart.js';
 
-const BASE_URL = 'http://localhost:5001/api';
+const BASE_URL = 'http://localhost:5000/api';
 
 let passCount = 0;
 let failCount = 0;
@@ -509,9 +509,9 @@ async function run() {
   });
   assert(co12.status === 201 && co12.data.orders.length === 2, 'Tạo thành công 2 đơn hàng hỏa tốc cho 2 shop');
   const totalShipping12 = co12.data.orders.reduce((s, o) => s + o.shippingFee, 0);
-  assert(totalShipping12 === 90000, 'Tổng phí vận chuyển nhóm đơn = 90.000 ₫ (60k tiêu chuẩn 2 shop + 30k phụ phí hỏa tốc 1 lần)');
+  assert(totalShipping12 === 120000, 'Tổng phí vận chuyển nhóm đơn = 120.000 ₫ (60k tiêu chuẩn + 60k phụ phí hỏa tốc cho 2 shop)');
   const groupTotal12 = co12.data.orders.reduce((s, o) => s + o.total, 0);
-  assert(groupTotal12 === variantA.price + variantB.price + 90000, 'Tổng thanh toán nhóm đơn khớp chính xác công thức tài chính');
+  assert(groupTotal12 === variantA.price + variantB.price + 120000, 'Tổng thanh toán nhóm đơn khớp chính xác công thức tài chính');
   await cleanupOrders(co12.data.orders);
 
   // -------------------------------------------------------------------------

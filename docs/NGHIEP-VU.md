@@ -14,7 +14,7 @@
 - Danh mục/thương hiệu do admin quản lý.
 
 ## Đặt hàng
-- Giỏ nhiều gian hàng → **tách thành nhiều đơn** (mỗi gian hàng 1 đơn), cùng `groupCode`. Phí vận chuyển cố định mỗi đơn (30.000đ, chỉnh ở `config.js`).
+- Giỏ nhiều gian hàng → **tách thành nhiều đơn** (mỗi gian hàng 1 đơn), cùng `groupCode`. Phí vận chuyển chuẩn là 30.000đ mỗi đơn; giao nhanh cộng `expressShippingSurcharge` (mặc định 30.000đ) cho **từng đơn** trong group.
 - Thanh toán: COD hoặc online (giả lập). COD ghi nhận đã thu khi "Đã giao".
 - Tồn kho trừ khi đặt (cập nhật nguyên tử), cộng lại khi hủy.
 - Vòng đời: `chờ xác nhận → đã xác nhận → đang giao → đã giao → hoàn tất`; nhánh `đã hủy`, `đã trả hàng`.

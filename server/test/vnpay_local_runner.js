@@ -15,7 +15,7 @@ try {
       VNPAY_HASH_SECRET: 'TESTHASHSECRET1234567890123456789012345678901234567890123456789012345678901234567890',
       VNPAY_URL: 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html',
       VNPAY_RETURN_URL: 'http://localhost:5173/payment/vnpay/callback',
-      VNPAY_IPN_URL: 'http://localhost:5001/api/payment/vnpay/ipn',
+      VNPAY_IPN_URL: 'http://localhost:5000/api/payment/vnpay/ipn',
     },
   });
   process.exitCode = await new Promise((resolve, reject) => {

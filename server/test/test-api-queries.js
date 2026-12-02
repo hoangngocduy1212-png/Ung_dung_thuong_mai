@@ -1,5 +1,5 @@
 async function testApi() {
-  const base = 'http://localhost:5001/api';
+  const base = 'http://localhost:5000/api';
 
   // 1. Search keyword
   const searchRes = await (await fetch(base + '/products?q=iPhone')).json();
