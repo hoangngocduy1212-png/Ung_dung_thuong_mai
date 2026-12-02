@@ -35,3 +35,15 @@ Phản ánh “giỏ không lưu id trong MongoDB” **không đúng với khác
 1. “Với khách đăng nhập, hệ thống có Cart trong MongoDB, lưu ref Product, ref Variant và quantity; em đã gọi API và kiểm tra response thực tế.”
 2. “Với khách chưa đăng nhập, giỏ chỉ ở localStorage nên không xuất hiện trong MongoDB và không theo người dùng sang thiết bị khác.”
 3. “Checkout không tin giá trong trình duyệt: server đọc lại Product/Variant/Shop, kiểm tra tồn kho rồi tự tính giá và tổng tiền.”
+
+## 6. Kiểm chứng lại bằng lệnh thật
+
+- **ĐÚNG — seed/DB:** `npm.cmd run seed:demo` kết nối DB `ecommerce_electronics_lab`, host `127.0.0.1`; `server/src/config.js:10-11`, `server/src/db.js:7-18`. Lưu ý seed báo thành công nhưng không xóa Cart cũ; vì vậy count `carts` trước test là 1, không mặc định là 0.
+- **ĐÚNG — ghi MongoDB:** script Mongoose + API login/add in trực tiếp collection `carts`: `{ user, items: [{ product, variant, quantity: 1 }] }`; tên collection là `carts` do `mongoose.model('Cart', ...)` (`server/src/models/Cart.js:26`).
+- **ĐÚNG — cộng dồn/chặn tồn:** POST cùng variant lần hai trả 201 và quantity thành 3 (`customer.js:92-97`); POST vượt stock trả 409 tại `customer.js:94`.
+- **ĐÚNG — checkout không tin client:** request có `price=1,total=1,name=FAKE,shopId` vẫn tạo order 201 với total `2.820.000`, price `2.790.000`, tên lấy DB; bằng chứng `orderService.js:43-60,116-134`.
+- **ĐÚNG — lỗi dữ liệu không hợp lệ:** sửa trực tiếp Cart thành quantity vượt stock trả 409; variant deleted, product hidden, shop locked đều trả 400 “đã ngừng bán”, tại `orderService.js:43-57`.
+- **ĐÚNG — xóa sau checkout:** Cart không còn item đã mua; code `orderService.js:151-154`, đã xác nhận qua truy vấn Cart sau response checkout.
+- **ĐÚNG — guest không merge:** Playwright đặt `techstore_guest_cart` rồi đăng nhập; localStorage vẫn còn, nhưng User không có document Cart (`cart: null`). `CartProvider.tsx:44-56,59-66` chỉ đọc/reset; không có lệnh merge hoặc gọi `addToCart` khi đăng nhập.
+- **ĐÚNG — giả thuyết thầy không thấy Cart:** có thể vì khách chưa đăng nhập (chỉ localStorage), đã checkout hết (Cart bị lọc item), tài khoản khác, hoặc đang xem sai DB. Đã chạy guest-login và truy vấn đúng DB; các trường hợp tài khoản khác/sai DB chưa tạo riêng vì code và guard đã xác định nguồn DB ở `config.js:10-11`.
+- **ĐÚNG — trích dẫn:** các dòng đã mở lại đều khớp nội dung nêu trong báo cáo; không phát hiện trích dẫn file/dòng lệch. Chỉ bổ sung caveat seed không reset Cart và hành vi guest không merge.
