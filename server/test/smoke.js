@@ -1,6 +1,8 @@
 // Kiểm thử luồng nghiệp vụ end-to-end:  npm test
 // Dùng CSDL riêng (ecom_test_<time>) rồi xóa đi. Cần MongoDB chạy ở MONGODB_URI (mặc định 127.0.0.1:27017).
 process.env.NODE_ENV = 'test';
+// Smoke test cần mô phỏng thanh toán giả; production luôn bị chặn bởi route guard.
+process.env.ALLOW_FAKE_PAY = 'true';
 const base = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/x';
 process.env.MONGODB_URI = base.replace(/\/[^/?]*(\?|$)/, `/ecom_test_${Date.now()}$1`);
 
@@ -208,6 +210,11 @@ try {
   // b) yêu cầu hủy khi đã xác nhận -> seller duyệt
   await call('POST', '/customer/cart/items', { productId: pB._id, variantId: vB0._id, quantity: 1 }, C1);
   const o4 = (await call('POST', '/customer/orders/checkout', { addressId: addr._id, paymentMethod: 'online' }, C1)).d;
+  process.env.ALLOW_FAKE_PAY = 'false';
+  const blockedFakePay = await call('POST', `/customer/orders/group/${o4.groupCode}/pay`, null, C1);
+  const unpaidBeforeFakePay = await call('GET', `/customer/orders/${o4.orders[0]._id}`, null, C1);
+  ok(blockedFakePay.s === 404 && unpaidBeforeFakePay.d.payment.status === 'unpaid', 'tắt cờ fake-pay thì route bị chặn và đơn vẫn unpaid');
+  process.env.ALLOW_FAKE_PAY = 'true';
   const pay = await call('POST', `/customer/orders/group/${o4.groupCode}/pay`, null, C1);
   ok(pay.d.orders[0].payment.status === 'paid', 'thanh toán online (giả lập)');
   await call('PATCH', `/seller/orders/${o4.orders[0]._id}/status`, { status: 'da_xac_nhan' }, OB);

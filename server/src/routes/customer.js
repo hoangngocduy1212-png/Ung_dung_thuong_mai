@@ -198,8 +198,13 @@ r.post('/orders/checkout', asyncHandler(async (req, res) => {
   res.status(201).json({ groupCode: orders[0].groupCode, orders });
 }));
 
-// Thanh toán online (giả lập) cho cả nhóm đơn vừa đặt
-r.post('/orders/group/:groupCode/pay', asyncHandler(async (req, res) => res.json({ orders: await orderSvc.payGroup(req.user, req.params.groupCode) })));
+// Thanh toán online giả lập chỉ dành cho test/dev có bật cờ tường minh.
+r.post('/orders/group/:groupCode/pay', asyncHandler(async (req, res) => {
+  if (process.env.NODE_ENV === 'production' || process.env.ALLOW_FAKE_PAY !== 'true') {
+    return res.sendStatus(404);
+  }
+  return res.json({ orders: await orderSvc.payGroup(req.user, req.params.groupCode) });
+}));
 
 r.get('/orders', asyncHandler(async (req, res) => {
   const pg = pageParams(req.query, 10);
